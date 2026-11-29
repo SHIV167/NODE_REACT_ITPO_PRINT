@@ -42,6 +42,11 @@ export default function Passes() {
     navigate(`/print?ids=${[...selected].join(',')}&mode=${mode}`);
   };
 
+  const printPVC = (mode = 'bulk') => {
+    if (selected.size === 0) return;
+    navigate(`/print-pvc?ids=${[...selected].join(',')}&mode=${mode}`);
+  };
+
   const downloadTemplate = async (employee) => {
     const cardEl = document.getElementById(`pass-card-${employee.id}`);
     if (!cardEl) return;
@@ -72,6 +77,12 @@ export default function Passes() {
           </button>
           <button className="btn btn-outline" disabled={selected.size === 0} onClick={() => print('single')}>
             Print single
+          </button>
+          <button className="btn btn-outline" disabled={selected.size === 0} onClick={() => printPVC('bulk')}>
+            Print PVC ({selected.size})
+          </button>
+          <button className="btn btn-outline" disabled={selected.size === 0} onClick={() => printPVC('single')}>
+            Print PVC single
           </button>
           <button className="btn btn-outline" onClick={toggleAll}>{allChecked ? 'Clear' : 'Select all'}</button>
         </div>

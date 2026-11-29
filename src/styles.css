@@ -3,7 +3,7 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-  background: #f5f7fa;
+  background: #fff;
   color: #1a1a1a;
 }
 a { color: #1a3a6b; text-decoration: none; }
@@ -255,6 +255,16 @@ hr { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
   font-family: Arial, Helvetica, sans-serif;
   position: relative;
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* ---------- PVC Card (middle section only) ---------- */
+.pass-card-pvc {
+  width: 480px;
+  background: #fff;
+  margin: 0 auto;
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 /* Lanyard slot */
@@ -679,19 +689,38 @@ th input[type="checkbox"], td input[type="checkbox"] { cursor: pointer; }
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; margin: 0; padding: 0; }
-  .print-page { padding: 0; }
+  .print-page { padding: 0; margin: 0; }
   .pass-grid, .print-grid { margin: 0; padding: 0; }
+  .print-single { margin: 0; padding: 0; }
+
+  /* Force background colors to print */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
 
   /* Page size handling — use printer's default paper size */
   @page {
     size: auto;
-    margin: 5mm;
+    margin: 0;
   }
 
   /* Card sizing */
   .pass-card {
-    width: 85.6mm;
+    width: 100%;
+    max-width: 85.6mm;
+    margin: 0;
     border-radius: 3mm;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* PVC card sizing */
+  .pass-card-pvc {
+    width: 100%;
+    max-width: 85.6mm;
+    margin: 0;
+    padding: 5mm;
     page-break-inside: avoid;
     break-inside: avoid;
   }

@@ -6,6 +6,7 @@ import Employees from './pages/Employees.jsx';
 import EmployeeForm from './pages/EmployeeForm.jsx';
 import Passes from './pages/Passes.jsx';
 import Print from './pages/Print.jsx';
+import PrintPVC from './pages/PrintPVC.jsx';
 import Verify from './pages/Verify.jsx';
 import VerifyResult from './pages/VerifyResult.jsx';
 import Login from './pages/Login.jsx';
@@ -32,6 +33,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/verify/:token" element={<VerifyResult />} />
+        <Route path="/print" element={<Print />} />
+        <Route path="/print-pvc" element={<PrintPVC />} />
         <Route
           element={
             <RequireAuth>
@@ -44,7 +47,6 @@ export default function App() {
           <Route path="/employees/new" element={<EmployeeForm />} />
           <Route path="/employees/:id/edit" element={<EmployeeForm />} />
           <Route path="/passes" element={<Passes />} />
-          <Route path="/print" element={<Print />} />
           <Route path="/verify" element={<Verify />} />
         </Route>
       </Routes>
