@@ -291,7 +291,7 @@ hr { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
 .pass-45th {
   font-size: 22px;
   font-weight: bold;
-  color: #dc2626;
+  color: #fff;
   letter-spacing: 1px;
 }
 
@@ -341,7 +341,7 @@ hr { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
 }
 
 .iitf-text {
-  color: #1e3a8a;
+  color: #fff;
   font-size: 10px;
   font-weight: bold;
   letter-spacing: 0.5px;
@@ -359,8 +359,9 @@ hr { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
 
 .pass-organiser {
   font-size: 9px;
-  color: #333;
+  color: #000;
   font-weight: 600;
+  text-transform: uppercase;
 }
 
 .pass-itpo-logo {
@@ -456,7 +457,6 @@ hr { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
   margin-bottom: 0;
   border-top: 2px solid #d4ac0d;
   border-bottom: 2px solid #d4ac0d;
-  box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
 }
 
 .pass-state-row {
@@ -497,7 +497,7 @@ hr { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
 .pass-divider {
   height: 1px;
   background: #d4ac0d;
-  margin: 10px 0;
+  margin: 0 0;
 }
 
 .pass-person-section {
@@ -509,9 +509,9 @@ hr { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
 }
 
 .pass-photo {
-  width: 70px;
-  height: 85px;
-  flex: 0 0 70px;
+  width: 90px;
+  height: 110px;
+  flex: 0 0 90px;
   border: 2px solid #d4ac0d;
   border-radius: 6px;
   overflow: hidden;
@@ -556,13 +556,13 @@ hr { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
 }
 
 .pass-qr-section {
-  flex: 0 0 70px;
+  flex: 0 0 90px;
   text-align: center;
 }
 
 .pass-qr-section img {
-  width: 60px;
-  height: 60px;
+  width: 80px;
+  height: 80px;
   border: 1px solid #e5e7eb;
   border-radius: 4px;
   padding: 2px;
