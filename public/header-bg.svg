@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#60a5fa;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#93c5fd;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="blueGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e3a8a;stop-opacity:0.9" />
+      <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:0.8" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background gradient -->
+  <rect width="400" height="200" fill="url(#bgGradient)" />
+  
+  <!-- Decorative circles -->
+  <circle cx="50" cy="50" r="20" fill="#60a5fa" opacity="0.3" />
+  <circle cx="350" cy="150" r="30" fill="#60a5fa" opacity="0.2" />
+  <circle cx="200" cy="100" r="15" fill="#60a5fa" opacity="0.25" />
+  
+  <!-- ITF text watermark -->
+  <text x="200" y="120" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#ffffff" opacity="0.15" text-anchor="middle" dominant-baseline="middle">ITF</text>
+  
+  <!-- Subtle pattern -->
+  <path d="M0,150 Q100,140 200,150 T400,150" stroke="#60a5fa" stroke-width="1" fill="none" opacity="0.3" />
+  <path d="M0,50 Q100,60 200,50 T400,50" stroke="#60a5fa" stroke-width="1" fill="none" opacity="0.3" />
+</svg>
