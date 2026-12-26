@@ -9,18 +9,24 @@ const { Pool } = pg;
 // verify-full semantics, which breaks against Render's self-signed DB cert.
 // SSL behavior is controlled by the `ssl` option below instead.
 let connectionString = process.env.DATABASE_URL;
+let isLocalDb = false;
 if (connectionString) {
   try {
     const dbUrl = new URL(connectionString);
+    isLocalDb = ['localhost', '127.0.0.1', '::1'].includes(dbUrl.hostname);
     dbUrl.searchParams.delete('sslmode');
     dbUrl.searchParams.delete('uselibpqcompat');
     connectionString = dbUrl.toString();
   } catch { /* keep original string */ }
 }
 
+// Remote databases (Render Postgres, Aiven, etc.) require SSL. Local dev
+// databases typically don't support it, so only enable for non-local hosts.
+const useSsl = process.env.NODE_ENV === 'production' || (connectionString && !isLocalDb);
+
 const pool = new Pool({
   connectionString,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+  ssl: useSsl ? { rejectUnauthorized: false } : false,
 });
 
 // Initialize tables
