@@ -5,8 +5,21 @@ dotenv.config();
 
 const { Pool } = pg;
 
+// Strip sslmode/uselibpqcompat from the URL — pg-connection-string maps them to
+// verify-full semantics, which breaks against Render's self-signed DB cert.
+// SSL behavior is controlled by the `ssl` option below instead.
+let connectionString = process.env.DATABASE_URL;
+if (connectionString) {
+  try {
+    const dbUrl = new URL(connectionString);
+    dbUrl.searchParams.delete('sslmode');
+    dbUrl.searchParams.delete('uselibpqcompat');
+    connectionString = dbUrl.toString();
+  } catch { /* keep original string */ }
+}
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString,
   ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
 });
 
