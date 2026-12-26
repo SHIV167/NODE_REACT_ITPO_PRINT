@@ -1,10 +1,12 @@
+import LoadingImage from './LoadingImage.jsx';
+
 export default function PassCardPVC({ employee }) {
   return (
     <div className="pass-card-pvc">
       <div className="pass-person-section">
         <div className="pass-photo">
           {employee.photoPath ? (
-            <img src={employee.photoPath} alt="" />
+            <LoadingImage src={employee.photoPath} alt="" />
           ) : (
             <div className="pass-photo-placeholder">{employee.fullName?.[0] ?? '?'}</div>
           )}

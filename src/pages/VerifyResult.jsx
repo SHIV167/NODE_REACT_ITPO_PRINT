@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
+import LoadingImage from '../components/LoadingImage.jsx';
 
 export default function VerifyResult() {
   const { token } = useParams();
@@ -31,7 +32,7 @@ export default function VerifyResult() {
         </div>
         {emp ? (
           <>
-            {emp.photoPath && <img className="photo-lg" src={emp.photoPath} alt="" />}
+            {emp.photoPath && <LoadingImage className="photo-lg" src={emp.photoPath} alt="" />}
             <h3>{emp.fullName}</h3>
             <table className="verify-table">
               <tbody>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import LoadingImage from '../components/LoadingImage.jsx';
 
 export default function Employees() {
   const [employees, setEmployees] = useState([]);
@@ -131,7 +132,7 @@ export default function Employees() {
                   <td><input type="checkbox" checked={selected.has(e.id)} onChange={() => toggleSelect(e.id)} /></td>
                   <td>
                     {e.photoPath
-                      ? <img className="thumb" src={e.photoPath} alt="" />
+                      ? <LoadingImage className="thumb" src={e.photoPath} alt="" />
                       : <span className="badge badge-muted">No photo</span>}
                   </td>
                   <td>{e.employeeCode}</td>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import PassCard from '../components/PassCard.jsx';
+import { waitForImages } from '../components/LoadingImage.jsx';
 
 export default function Passes() {
   const [employees, setEmployees] = useState([]);
@@ -42,16 +43,12 @@ export default function Passes() {
     navigate(`/print?ids=${[...selected].join(',')}&mode=${mode}`);
   };
 
-  const printPVC = (mode = 'bulk') => {
-    if (selected.size === 0) return;
-    navigate(`/print-pvc?ids=${[...selected].join(',')}&mode=${mode}`);
-  };
-
   const downloadTemplate = async (employee) => {
     const cardEl = document.getElementById(`pass-card-${employee.id}`);
     if (!cardEl) return;
+    await waitForImages(cardEl);
     const html2canvas = (await import('html2canvas')).default;
-    const canvas = await html2canvas(cardEl, { scale: 3, backgroundColor: '#fff' });
+    const canvas = await html2canvas(cardEl, { scale: 3, backgroundColor: '#fff', useCORS: true });
     const link = document.createElement('a');
     link.download = `${employee.employeeCode}_pass.png`;
     link.href = canvas.toDataURL('image/png');
@@ -77,12 +74,6 @@ export default function Passes() {
           </button>
           <button className="btn btn-outline" disabled={selected.size === 0} onClick={() => print('single')}>
             Print single
-          </button>
-          <button className="btn btn-outline" disabled={selected.size === 0} onClick={() => printPVC('bulk')}>
-            Print PVC ({selected.size})
-          </button>
-          <button className="btn btn-outline" disabled={selected.size === 0} onClick={() => printPVC('single')}>
-            Print PVC single
           </button>
           <button className="btn btn-outline" onClick={toggleAll}>{allChecked ? 'Clear' : 'Select all'}</button>
         </div>
