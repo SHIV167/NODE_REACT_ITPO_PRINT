@@ -8,6 +8,7 @@ import xlsx from 'xlsx';
 import JSZip from 'jszip';
 import { fileURLToPath } from 'node:url';
 import { pool, initDb } from './db.js';
+import { isCloudinaryEnabled, uploadImageBuffer, deleteCloudinaryImage } from './cloudinary.js';
 import { COOKIE_NAME, authMiddleware, createSession, destroySession, getSessionUser, parseCookies, verifyPassword } from './auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -46,6 +47,33 @@ const upload = multer({
 });
 
 app.use('/uploads', express.static(uploadDir));
+
+// Memory-storage upload for employee photos — buffers go to Cloudinary when
+// configured, otherwise fall back to the local photos directory.
+const photoUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const ok = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext);
+    cb(ok ? null : new Error('Only JPG, PNG or WebP images are allowed'), ok);
+  },
+});
+
+const storeImage = async (buf, ext = '.jpg') => {
+  if (isCloudinaryEnabled) {
+    return uploadImageBuffer(buf, { publicId: crypto.randomUUID() });
+  }
+  const filename = `${crypto.randomUUID()}${ext}`;
+  fs.writeFileSync(path.join(photoDir, filename), buf);
+  return `/uploads/photos/${filename}`;
+};
+
+const storeUploadedPhoto = (file) => {
+  if (!file) return Promise.resolve(null);
+  const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
+  return storeImage(file.buffer, ext);
+};
 
 // ---- Auth ----
 app.post('/api/auth/login', async (req, res) => {
@@ -113,10 +141,13 @@ const baseUrl = (req) =>
   process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
 
 const deletePhoto = (p) => {
-  if (p) {
-    const fullPath = path.join(uploadDir, p.replace('/uploads/', ''));
-    fs.unlink(fullPath, () => {});
+  if (!p) return;
+  if (p.startsWith('http')) {
+    deleteCloudinaryImage(p);
+    return;
   }
+  const fullPath = path.join(uploadDir, p.replace('/uploads/', ''));
+  fs.unlink(fullPath, () => {});
 };
 
 // ---- Employees ----
@@ -136,13 +167,14 @@ app.get('/api/employees', async (req, res) => {
   }
 });
 
-app.post('/api/employees', upload.single('photograph'), async (req, res) => {
+app.post('/api/employees', photoUpload.single('photograph'), async (req, res) => {
+  let photoPath = null;
   try {
     const { employeeCode, fullName, mobile, designation, email, company, isActive } = req.body;
     if (!employeeCode || !fullName || !mobile || !designation) {
       return res.status(400).json({ error: 'employeeCode, fullName, mobile and designation are required' });
     }
-    const photoPath = req.file ? `/uploads/photos/${req.file.filename}` : null;
+    photoPath = await storeUploadedPhoto(req.file);
     const result = await pool.query(`
       INSERT INTO employees (employee_code, full_name, mobile, designation, email, company, photo_path, qr_token, is_active)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
@@ -150,12 +182,12 @@ app.post('/api/employees', upload.single('photograph'), async (req, res) => {
     `, [employeeCode, fullName, mobile, designation, email || null, company || null, photoPath, newToken(), isActive === undefined || isActive === 'true' || isActive === true]);
     res.status(201).json(await rowToEmployee(result.rows[0], baseUrl(req)));
   } catch (e) {
-    if (req.file) fs.unlink(path.join(photoDir, req.file.filename), () => {});
+    if (photoPath) deletePhoto(photoPath);
     res.status(409).json({ error: e.message.includes('unique') ? 'Employee ID already exists' : e.message });
   }
 });
 
-app.put('/api/employees/:id', upload.single('photograph'), async (req, res) => {
+app.put('/api/employees/:id', photoUpload.single('photograph'), async (req, res) => {
   try {
     const existing = await pool.query('SELECT * FROM employees WHERE id = $1', [req.params.id]);
     if (existing.rows.length === 0) return res.status(404).json({ error: 'Not found' });
@@ -168,7 +200,7 @@ app.put('/api/employees/:id', upload.single('photograph'), async (req, res) => {
     let photoPath = existing.rows[0].photo_path;
     if (req.file) {
       deletePhoto(existing.rows[0].photo_path);
-      photoPath = `/uploads/photos/${req.file.filename}`;
+      photoPath = await storeUploadedPhoto(req.file);
     }
 
     const result = await pool.query(`
@@ -273,11 +305,15 @@ const savePhoto = async (value) => {
   if (p.startsWith('data:image')) {
     const m = p.match(/^data:image\/(\w+);base64,(.+)$/);
     if (m) {
-      const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
-      const filename = `${crypto.randomUUID()}.${ext}`;
-      fs.writeFileSync(path.join(photoDir, filename), Buffer.from(m[2], 'base64'));
-      return `/uploads/photos/${filename}`;
+      const ext = m[1] === 'jpeg' ? '.jpg' : `.${m[1]}`;
+      try {
+        return await storeImage(Buffer.from(m[2], 'base64'), ext);
+      } catch (e) {
+        console.error('Photo upload failed:', e.message);
+        return null;
+      }
     }
+    return null;
   }
 
   // URL
@@ -287,10 +323,8 @@ const savePhoto = async (value) => {
       if (res.ok) {
         const buf = Buffer.from(await res.arrayBuffer());
         const ct = res.headers.get('content-type') || '';
-        const ext = ct.includes('png') ? 'png' : ct.includes('webp') ? 'webp' : 'jpg';
-        const filename = `${crypto.randomUUID()}.${ext}`;
-        fs.writeFileSync(path.join(photoDir, filename), buf);
-        return `/uploads/photos/${filename}`;
+        const ext = ct.includes('png') ? '.png' : ct.includes('webp') ? '.webp' : '.jpg';
+        return await storeImage(buf, ext);
       }
     } catch (e) {
       console.error('Photo download failed:', e.message);
@@ -305,9 +339,7 @@ const savePhoto = async (value) => {
     try {
       if (fs.existsSync(c) && fs.statSync(c).isFile()) {
         const ext = path.extname(c) || '.jpg';
-        const filename = `${crypto.randomUUID()}${ext}`;
-        fs.copyFileSync(c, path.join(photoDir, filename));
-        return `/uploads/photos/${filename}`;
+        return await storeImage(fs.readFileSync(c), ext);
       }
     } catch {}
   }
@@ -405,9 +437,7 @@ app.post('/api/employees/import', upload.single('file'), async (req, res) => {
         let photoPath = null;
         const emb = embeddedPhotos.get(idx + 1);
         if (emb) {
-          const filename = `${crypto.randomUUID()}${emb.ext}`;
-          fs.writeFileSync(path.join(photoDir, filename), emb.buf);
-          photoPath = `/uploads/photos/${filename}`;
+          photoPath = await storeImage(emb.buf, emb.ext);
         } else {
           photoPath = await savePhoto(photoVal);
         }
