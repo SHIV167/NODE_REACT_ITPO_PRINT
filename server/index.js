@@ -157,7 +157,8 @@ app.get('/api/employees', async (req, res) => {
     const like = `%${search}%`;
     const result = await pool.query(`
       SELECT * FROM employees
-      WHERE ($1 = '' OR full_name ILIKE $2 OR employee_code ILIKE $2 OR designation ILIKE $2)
+      WHERE ($1 = '' OR full_name ILIKE $2 OR employee_code ILIKE $2 OR designation ILIKE $2
+             OR mobile ILIKE $2 OR email ILIKE $2 OR company ILIKE $2 OR qr_token ILIKE $2)
       ORDER BY full_name
     `, [search, like]);
     const rows = await Promise.all(result.rows.map((r) => rowToEmployee(r, baseUrl(req))));
