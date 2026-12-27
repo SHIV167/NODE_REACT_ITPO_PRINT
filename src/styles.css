@@ -932,3 +932,49 @@ th input[type="checkbox"], td input[type="checkbox"] { cursor: pointer; }
 @keyframes img-spin {
   to { transform: rotate(360deg); }
 }
+
+/* ---- Skeleton loaders ---- */
+.skeleton {
+  background: linear-gradient(90deg, #eceef1 25%, #f7f8fa 50%, #eceef1 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  border-radius: 6px;
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Table skeletons */
+.sk-check { width: 16px; height: 16px; border-radius: 4px; }
+.sk-thumb { width: 48px; height: 48px; border-radius: 6px; }
+.sk-line { height: 14px; border-radius: 4px; }
+.sk-badge { width: 64px; height: 22px; border-radius: 12px; }
+
+/* Pass card skeleton */
+.sk-pass-card {
+  width: 480px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  overflow: hidden;
+  padding: 56px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sk-pass-band { height: 34px; border-radius: 8px; }
+.sk-pass-event { height: 74px; border-radius: 10px; }
+.sk-pass-row { display: flex; align-items: center; gap: 14px; }
+.sk-pass-photo { width: 90px; height: 110px; border-radius: 8px; flex: 0 0 90px; }
+.sk-pass-info { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.sk-pass-qr { width: 80px; height: 80px; border-radius: 8px; flex: 0 0 80px; }
+
+/* Dashboard stat skeletons */
+.sk-stat { height: 120px; border-radius: 12px; }
+.sk-table-row { display: flex; gap: 16px; padding: 10px 0; }
+.sk-table-row .skeleton { height: 14px; }
+
+/* Verify skeleton */
+.sk-verify { max-width: 500px; margin: 20px auto; }
+.sk-verify-card { padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; }

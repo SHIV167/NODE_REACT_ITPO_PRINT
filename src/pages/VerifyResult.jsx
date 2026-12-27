@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import LoadingImage from '../components/LoadingImage.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 export default function VerifyResult() {
   const { token } = useParams();
@@ -14,7 +15,24 @@ export default function VerifyResult() {
   }, [token]);
 
   if (error) return <div className="alert alert-error">{error}</div>;
-  if (!result) return <p>Verifying…</p>;
+  if (!result) {
+    return (
+      <div className="sk-verify">
+        <Skeleton className="sk-line" style={{ width: 180, height: 26, margin: '0 auto 16px' }} />
+        <div className="card sk-verify-card">
+          <Skeleton className="sk-badge" style={{ width: 200, height: 30 }} />
+          <Skeleton className="sk-thumb" style={{ width: 120, height: 120, borderRadius: 8 }} />
+          <Skeleton className="sk-line" style={{ width: '50%' }} />
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div className="sk-table-row" key={i} style={{ width: '100%', justifyContent: 'space-between' }}>
+              <Skeleton style={{ width: '30%' }} />
+              <Skeleton style={{ width: '45%' }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const emp = result.employee;
 

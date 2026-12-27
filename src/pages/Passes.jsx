@@ -2,21 +2,44 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import PassCard from '../components/PassCard.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 import { waitForImages } from '../components/LoadingImage.jsx';
+
+function SkeletonPassCard() {
+  return (
+    <div className="sk-pass-card">
+      <Skeleton className="sk-pass-band" />
+      <Skeleton className="sk-pass-event" />
+      <Skeleton className="sk-line" style={{ width: '60%' }} />
+      <div className="sk-pass-row">
+        <Skeleton className="sk-pass-photo" />
+        <div className="sk-pass-info">
+          <Skeleton className="sk-line" style={{ width: '70%' }} />
+          <Skeleton className="sk-line" style={{ width: '45%' }} />
+        </div>
+        <Skeleton className="sk-pass-qr" />
+      </div>
+      <Skeleton className="sk-pass-band" style={{ height: 30 }} />
+    </div>
+  );
+}
 
 export default function Passes() {
   const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(new Set());
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pageSize] = useState(12); // cards per page
   const navigate = useNavigate();
 
   useEffect(() => {
+    setLoading(true);
     api.getEmployees(search)
       .then((list) => setEmployees(list.filter((e) => e.isActive)))
-      .catch((e) => setError(e.message));
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
   }, [search]);
 
   const toggle = (id) => {
@@ -65,7 +88,7 @@ export default function Passes() {
         <div className="toolbar">
           <input
             type="text"
-            placeholder="Search name, ID, designation"
+            placeholder="Search name, ID, mobile, email, QR token"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -80,7 +103,11 @@ export default function Passes() {
 
         {error && <div className="alert alert-error">{error}</div>}
 
-        {employees.length === 0 ? (
+        {loading ? (
+          <div className="pass-grid">
+            {Array.from({ length: 6 }).map((_, i) => <SkeletonPassCard key={i} />)}
+          </div>
+        ) : employees.length === 0 ? (
           <div className="alert alert-info">No active employees found.</div>
         ) : (
           <>

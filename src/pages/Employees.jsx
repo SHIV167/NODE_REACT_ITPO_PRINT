@@ -2,17 +2,23 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import LoadingImage from '../components/LoadingImage.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 export default function Employees() {
   const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
   const [selected, setSelected] = useState(new Set());
 
   const load = () => {
-    api.getEmployees(search).then(setEmployees).catch((e) => setError(e.message));
+    setLoading(true);
+    api.getEmployees(search)
+      .then(setEmployees)
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
   };
 
   useEffect(load, [search]);
@@ -92,7 +98,7 @@ export default function Employees() {
         <form className="search-bar" onSubmit={(e) => e.preventDefault()}>
           <input
             type="text"
-            placeholder="Search name, ID, designation"
+            placeholder="Search name, ID, mobile, email, QR token"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -127,7 +133,22 @@ export default function Employees() {
               </tr>
             </thead>
             <tbody>
-              {employees.map((e) => (
+              {loading && Array.from({ length: 8 }).map((_, i) => (
+                <tr key={`sk-${i}`} className="skeleton-row">
+                  <td><Skeleton className="sk-check" /></td>
+                  <td><Skeleton className="sk-thumb" /></td>
+                  <td><Skeleton className="sk-line" style={{ width: 80 }} /></td>
+                  <td><Skeleton className="sk-line" style={{ width: 110 + (i % 3) * 25 }} /></td>
+                  <td><Skeleton className="sk-line" style={{ width: 90 }} /></td>
+                  <td><Skeleton className="sk-line" style={{ width: 80 }} /></td>
+                  <td><Skeleton className="sk-line" style={{ width: 140 }} /></td>
+                  <td><Skeleton className="sk-line" style={{ width: 110 }} /></td>
+                  <td><Skeleton className="sk-line" style={{ width: 90 }} /></td>
+                  <td><Skeleton className="sk-badge" /></td>
+                  <td></td>
+                </tr>
+              ))}
+              {!loading && employees.map((e) => (
                 <tr key={e.id} className={selected.has(e.id) ? 'row-selected' : ''}>
                   <td><input type="checkbox" checked={selected.has(e.id)} onChange={() => toggleSelect(e.id)} /></td>
                   <td>
@@ -153,7 +174,7 @@ export default function Employees() {
                   </td>
                 </tr>
               ))}
-              {employees.length === 0 && (
+              {!loading && employees.length === 0 && (
                 <tr><td colSpan="11" className="muted center">No employees found.</td></tr>
               )}
             </tbody>

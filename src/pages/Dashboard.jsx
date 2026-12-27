@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import Skeleton from '../components/Skeleton.jsx';
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
@@ -9,7 +10,27 @@ export default function Dashboard() {
     api.getDashboard().then(setData).catch(console.error);
   }, []);
 
-  if (!data) return <p>Loading…</p>;
+  if (!data) {
+    return (
+      <div className="page-wrapper">
+        <Skeleton className="sk-line" style={{ width: 160, height: 26, marginBottom: 20 }} />
+        <div className="cards">
+          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="sk-stat card" />)}
+        </div>
+        <div className="card">
+          <Skeleton className="sk-line" style={{ width: 200, marginBottom: 14 }} />
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div className="sk-table-row" key={i}>
+              <Skeleton style={{ width: '18%' }} />
+              <Skeleton style={{ width: '26%' }} />
+              <Skeleton style={{ width: '20%' }} />
+              <Skeleton style={{ width: '12%' }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="page-wrapper">

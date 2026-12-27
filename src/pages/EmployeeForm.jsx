@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
+import Skeleton from '../components/Skeleton.jsx';
 
 export default function EmployeeForm() {
   const { id } = useParams();
@@ -14,6 +15,7 @@ export default function EmployeeForm() {
   const [currentPhoto, setCurrentPhoto] = useState(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [loadingEmp, setLoadingEmp] = useState(isEdit);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -31,7 +33,7 @@ export default function EmployeeForm() {
         });
         setCurrentPhoto(emp.photoPath);
       }
-    });
+    }).finally(() => setLoadingEmp(false));
   }, [id, isEdit]);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -61,6 +63,21 @@ export default function EmployeeForm() {
         <h2>{isEdit ? 'Edit employee' : 'Add employee'}</h2>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
+      {loadingEmp ? (
+        <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="form-grid">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i}>
+                <Skeleton className="sk-line" style={{ width: '35%', marginBottom: 8 }} />
+                <Skeleton className="sk-line" style={{ height: 40 }} />
+              </div>
+            ))}
+          </div>
+          <Skeleton className="sk-line" style={{ width: '30%', marginBottom: 8 }} />
+          <Skeleton className="sk-thumb-lg" style={{ width: 100, height: 100, borderRadius: 8 }} />
+          <Skeleton className="sk-line" style={{ width: 220, height: 40, borderRadius: 10 }} />
+        </div>
+      ) : (
       <form onSubmit={submit} encType="multipart/form-data" className="card">
         <div className="form-grid">
           <div className="form-group">
@@ -111,6 +128,7 @@ export default function EmployeeForm() {
           <button type="button" className="btn btn-outline" onClick={() => navigate('/employees')}>Cancel</button>
         </div>
       </form>
+      )}
     </div>
   );
 }
