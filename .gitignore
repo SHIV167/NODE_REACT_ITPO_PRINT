@@ -1,6 +1,8 @@
 node_modules/
 dist/
+.next/
 server/uploads/
 .env
 *.log
-
+DB_BACKUP/
+nul
